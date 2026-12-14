@@ -1,0 +1,818 @@
+:root {
+  --bg-pine: #192622;
+  --bg-pine-deep: #111b18;
+  --surface-slate: #22322d;
+  --surface-elevated: #2b3e38;
+  --ink-ivory: #f3efe6;
+  --ink-sage: #8e9f96;
+  --accent-brass: #d1aa67;
+  --accent-brass-soft: rgba(209, 170, 103, 0.16);
+  --border-subtle: rgba(243, 239, 230, 0.11);
+  --border-strong: rgba(243, 239, 230, 0.22);
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-card-flip: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --card-width: 560px;
+  --card-height: 400px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-pine);
+  color: var(--ink-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Warm atmospheric backdrop behind the mantelpiece stage */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 42%, rgba(209, 170, 103, 0.1) 0%, rgba(34, 50, 45, 0.35) 48%, transparent 78%),
+    radial-gradient(circle at 18% 12%, rgba(56, 90, 76, 0.3) 0%, transparent 45%),
+    linear-gradient(180deg, var(--bg-pine) 0%, var(--bg-pine-deep) 100%);
+}
+
+/* Header */
+.site-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem clamp(1.25rem, 4vw, 2.75rem);
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.site-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  letter-spacing: -0.015em;
+  color: var(--ink-ivory);
+}
+
+.year-span {
+  font-size: 0.875rem;
+  color: var(--ink-sage);
+  font-variant-numeric: tabular-nums;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Shared Buttons */
+.pill-btn,
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(34, 50, 45, 0.72);
+  backdrop-filter: blur(10px);
+  color: var(--ink-ivory);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pill-btn:hover,
+.action-btn:hover {
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+}
+
+.pill-btn[aria-pressed="true"] {
+  background: var(--accent-brass-soft);
+  border-color: var(--accent-brass);
+  color: var(--accent-brass);
+}
+
+.pill-btn:disabled,
+.action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pill-btn:focus-visible,
+.action-btn:focus-visible,
+.nav-arrow:focus-visible,
+.year-tick:focus-visible,
+.card-3d:focus-visible,
+.archive-card:focus-visible {
+  outline: 2px solid var(--accent-brass);
+  outline-offset: 3px;
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+/* Main Container */
+.main-container {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Showcase View */
+.showcase-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem clamp(1rem, 3vw, 2.5rem) 1.25rem;
+  position: relative;
+  gap: 1rem;
+}
+
+.showcase-view[hidden],
+.archive-view[hidden] {
+  display: none;
+}
+
+/* Editorial Year Watermark behind card */
+.year-watermark {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(7rem, 24vw, 19rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(243, 239, 230, 0.035);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  white-space: nowrap;
+}
+
+/* Stage Row */
+.stage-row {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1280px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* Year Stepper flanking the active year */
+.year-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.nav-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(34, 50, 45, 0.68);
+  backdrop-filter: blur(10px);
+  color: var(--ink-ivory);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-arrow svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  color: var(--accent-brass);
+}
+
+.nav-arrow:hover:not(:disabled) {
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+}
+
+.nav-arrow:disabled {
+  opacity: 0.24;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* 3D Card Stage */
+.card-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0;
+  view-transition-name: card-stage;
+}
+
+.card-scene {
+  perspective: 1600px;
+  width: var(--card-width);
+  height: var(--card-height);
+  transition: width 0.35s var(--ease-out-expo), height 0.35s var(--ease-out-expo);
+}
+
+.card-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  border-radius: 6px;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--flip-deg, 0deg) + var(--tilt-y, 0deg)));
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-3d {
+    transition: transform 0.78s var(--ease-card-flip);
+  }
+
+  .card-3d.is-tilting {
+    transition: transform 0.14s ease-out;
+  }
+}
+
+.card-3d.is-flipped {
+  --flip-deg: 180deg;
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: var(--surface-slate);
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.65),
+    0 8px 20px -6px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(243, 239, 230, 0.12);
+}
+
+.card-back {
+  transform: rotateY(180deg);
+}
+
+.card-face img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.card-face img.is-loaded {
+  opacity: 1;
+}
+
+/* Subtle paper sheen that follows pointer tilt */
+.card-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 360px at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(255, 250, 240, 0.14) 0%,
+    transparent 65%
+  );
+  transition: opacity 0.25s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-3d.is-tilting .card-sheen {
+    opacity: 1;
+  }
+}
+
+/* Skeleton placeholder while high-res PNG decodes */
+.card-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    var(--surface-slate) 25%,
+    var(--surface-elevated) 50%,
+    var(--surface-slate) 75%
+  );
+  background-size: 220% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-skeleton {
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.card-face.has-loaded .card-skeleton {
+  display: none;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  max-width: 38ch;
+  padding: 2.5rem 2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(34, 50, 45, 0.72);
+}
+
+.empty-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.empty-desc {
+  margin: 0;
+  color: var(--ink-sage);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.empty-desc code {
+  color: var(--accent-brass);
+  font-size: 0.86em;
+}
+
+/* Card Toolbar */
+.card-toolbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem 1.5rem;
+  flex-wrap: wrap;
+}
+
+.active-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4.5rem;
+  line-height: 1.1;
+}
+
+.active-year {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 3vw, 2.05rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink-ivory);
+}
+
+.side-badge {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--accent-brass);
+  font-weight: 500;
+}
+
+.toolbar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* Chronological Timeline Scrubber Dock */
+.timeline-dock {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding-top: 0.25rem;
+}
+
+.timeline-track-wrapper {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  background: rgba(34, 50, 45, 0.62);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  padding: 0.45rem 0.75rem;
+}
+
+.timeline-rail {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.15rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 0.35rem 0.5rem 0.3rem;
+  cursor: grab;
+  user-select: none;
+}
+
+.timeline-rail:active {
+  cursor: grabbing;
+}
+
+.timeline-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.year-tick {
+  flex: 1 0 auto;
+  min-width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.35rem 0.2rem 0.25rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-sage);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  scroll-snap-align: center;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.year-tick:hover {
+  color: var(--ink-ivory);
+  background: rgba(243, 239, 230, 0.05);
+}
+
+.tick-bar {
+  width: 2px;
+  height: 12px;
+  border-radius: 2px;
+  background: rgba(243, 239, 230, 0.22);
+  transition: height 0.25s var(--ease-out-expo), background-color 0.2s ease, width 0.2s ease;
+}
+
+.year-tick.is-decade .tick-bar {
+  height: 18px;
+  background: rgba(243, 239, 230, 0.42);
+}
+
+.year-tick.is-active {
+  color: var(--accent-brass);
+  font-weight: 600;
+  background: var(--accent-brass-soft);
+}
+
+.year-tick.is-active .tick-bar {
+  width: 3px;
+  height: 24px;
+  background: var(--accent-brass);
+  box-shadow: 0 0 12px rgba(209, 170, 103, 0.65);
+}
+
+.year-tick-label {
+  line-height: 1;
+}
+
+.keyboard-hint {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.25rem;
+  font-size: 0.78rem;
+  color: var(--ink-sage);
+  opacity: 0.8;
+  text-align: center;
+}
+
+.keyboard-hint kbd {
+  display: inline-block;
+  padding: 0.1rem 0.38rem;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(34, 50, 45, 0.8);
+  color: var(--ink-ivory);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+}
+
+/* All Years Archive View */
+.archive-view {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1rem clamp(1.25rem, 4vw, 2.75rem) 4rem;
+}
+
+.archive-header {
+  margin-bottom: 2rem;
+}
+
+.archive-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  letter-spacing: -0.02em;
+}
+
+.archive-subtitle {
+  margin: 0;
+  color: var(--ink-sage);
+  font-size: 0.95rem;
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.75rem;
+  align-items: end;
+}
+
+.archive-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-ivory);
+  text-align: left;
+  cursor: pointer;
+}
+
+.archive-thumb-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-slate);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.archive-card:hover .archive-thumb-frame {
+  border-color: var(--accent-brass);
+  background: var(--surface-elevated);
+}
+
+.archive-card.is-current .archive-thumb-frame {
+  border-color: var(--accent-brass);
+  box-shadow: 0 0 0 1px var(--accent-brass);
+}
+
+.archive-thumb-frame img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.archive-card-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 0.15rem;
+}
+
+.archive-card-year {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.archive-card-tag {
+  font-size: 0.78rem;
+  color: var(--accent-brass);
+}
+
+/* Native Full-Size Inspect Dialog */
+.zoom-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: rgba(17, 27, 24, 0.98);
+  backdrop-filter: blur(16px);
+  color: var(--ink-ivory);
+  opacity: 0;
+  transition: opacity 0.22s ease-out, display 0.22s, overlay 0.22s;
+  transition-behavior: allow-discrete;
+}
+
+.zoom-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+}
+
+@starting-style {
+  .zoom-dialog[open] {
+    opacity: 0;
+  }
+}
+
+.zoom-dialog::backdrop {
+  background: rgba(5, 10, 8, 0.78);
+}
+
+.zoom-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.zoom-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.zoom-year {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-side {
+  font-size: 0.875rem;
+  color: var(--accent-brass);
+}
+
+.zoom-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.zoom-canvas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  overflow: auto;
+}
+
+.zoom-canvas img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+
+/* Directional View Transitions for year traversal */
+@keyframes slide-to-left {
+  to {
+    transform: translateX(-64px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    transform: translateX(64px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-to-right {
+  to {
+    transform: translateX(64px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    transform: translateX(-64px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+::view-transition-group(card-stage) {
+  animation-duration: 0.34s;
+  animation-timing-function: var(--ease-out-expo);
+  animation-fill-mode: both;
+}
+
+html:active-view-transition-type(forward)::view-transition-old(card-stage) {
+  animation-name: slide-to-left;
+}
+
+html:active-view-transition-type(forward)::view-transition-new(card-stage) {
+  animation-name: slide-from-right;
+}
+
+html:active-view-transition-type(backward)::view-transition-old(card-stage) {
+  animation-name: slide-to-right;
+}
+
+html:active-view-transition-type(backward)::view-transition-new(card-stage) {
+  animation-name: slide-from-left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(card-stage) {
+    animation: none !important;
+  }
+
+  .card-scene {
+    transition: none;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 720px) {
+  .card-toolbar {
+    gap: 0.85rem 1.15rem;
+  }
+
+  .keyboard-hint {
+    display: none;
+  }
+}
