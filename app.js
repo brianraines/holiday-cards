@@ -699,6 +699,12 @@
         if (e.key === " " || e.key.toLowerCase() === "f") {
           e.preventDefault();
           toggleFlip();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setFlipped(false);
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setFlipped(true);
         } else if (e.key.toLowerCase() === "z") {
           e.preventDefault();
           closeZoomDialog();
@@ -721,6 +727,14 @@
         case "ArrowRight":
           e.preventDefault();
           stepYear(1);
+          break;
+        case "ArrowUp":
+          e.preventDefault();
+          setFlipped(false);
+          break;
+        case "ArrowDown":
+          e.preventDefault();
+          setFlipped(true);
           break;
         case "Home":
           e.preventDefault();
