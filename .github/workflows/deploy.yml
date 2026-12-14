@@ -1,0 +1,109 @@
+name: Deploy Holiday Cards
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-holiday-cards
+  cancel-in-progress: false
+
+env:
+  APP_DIR: /opt/app/holiday-cards
+
+jobs:
+  deploy:
+    name: Deploy to server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Determine release name
+        id: release
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            NAME="release-${GITHUB_REF_NAME}"
+          else
+            NAME="release-manual-${GITHUB_SHA::7}-$(date -u +%Y%m%d%H%M%S)"
+          fi
+          echo "name=${NAME}" >> "${GITHUB_OUTPUT}"
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${DEPLOY_SSH_KEY}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+
+          PORT="${DEPLOY_PORT:-22}"
+          if [[ -n "${DEPLOY_SSH_KNOWN_HOSTS}" ]]; then
+            printf '%s\n' "${DEPLOY_SSH_KNOWN_HOSTS}" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "${PORT}" -H "${DEPLOY_HOST}" >> ~/.ssh/known_hosts
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Stage release directory and sync public files
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          RELEASE_NAME: ${{ steps.release.outputs.name }}
+        run: |
+          PORT="${DEPLOY_PORT:-22}"
+          RELEASE_DIR="${APP_DIR}/releases/${RELEASE_NAME}"
+          SSH_OPTS=(-i ~/.ssh/id_deploy -p "${PORT}" -o StrictHostKeyChecking=yes -o BatchMode=yes)
+
+          # Ensure releases directory exists and create the new release target
+          ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "${RELEASE_DIR}" <<'EOF'
+          set -euo pipefail
+          mkdir -p "$1"
+          EOF
+
+          # Reuse unchanged assets from current release via hard links when available
+          RSYNC_ARGS=(-az --delete)
+          if ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "${APP_DIR}/current" <<'EOF'
+          test -d "$1"
+          EOF
+          then
+            RSYNC_ARGS+=("--link-dest=${APP_DIR}/current")
+          fi
+
+          # Sync only public website assets (exclude repo metadata and docs)
+          rsync "${RSYNC_ARGS[@]}" \
+            -e "ssh -i ~/.ssh/id_deploy -p ${PORT} -o StrictHostKeyChecking=yes -o BatchMode=yes" \
+            --include='/index.html' \
+            --include='/styles.css' \
+            --include='/app.js' \
+            --include='/cards/' \
+            --include='/cards/*.png' \
+            --exclude='*' \
+            ./ "${DEPLOY_USER}@${DEPLOY_HOST}:${RELEASE_DIR}/"
+
+      - name: Atomically switch current symlink
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          RELEASE_NAME: ${{ steps.release.outputs.name }}
+        run: |
+          PORT="${DEPLOY_PORT:-22}"
+          RELEASE_DIR="${APP_DIR}/releases/${RELEASE_NAME}"
+          SSH_OPTS=(-i ~/.ssh/id_deploy -p "${PORT}" -o StrictHostKeyChecking=yes -o BatchMode=yes)
+
+          ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "${RELEASE_DIR}" "${APP_DIR}" <<'EOF'
+          set -euo pipefail
+          ln -sfn "$1" "$2/current.tmp"
+          mv -Tf "$2/current.tmp" "$2/current"
+          EOF
