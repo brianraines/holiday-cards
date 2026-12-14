@@ -190,7 +190,7 @@
     el.yearSpan.textContent =
       oldest === newest
         ? `${newest}`
-        : `${oldest}–${newest} (${state.years.length} cards)`;
+        : `${newest}–${oldest} (${state.years.length} cards)`;
     el.archiveSubtitle.textContent =
       oldest === newest
         ? `1 holiday card from ${newest}. Select it to view it up close.`
