@@ -25,7 +25,6 @@
     archiveView: document.getElementById("archiveView"),
     archiveSubtitle: document.getElementById("archiveSubtitle"),
     archiveGrid: document.getElementById("archiveGrid"),
-    yearWatermark: document.getElementById("yearWatermark"),
     prevBtn: document.getElementById("prevBtn"),
     nextBtn: document.getElementById("nextBtn"),
     cardStage: document.getElementById("cardStage"),
@@ -263,7 +262,6 @@
       el.card3d.classList.remove("is-tilting");
 
       el.activeYear.textContent = String(year);
-      el.yearWatermark.textContent = String(year);
       document.title = `${year} — Raines Family Holiday Cards`;
 
       // Apply cached dimensions immediately if we've seen this year before

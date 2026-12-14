@@ -174,25 +174,6 @@ body {
   display: none;
 }
 
-/* Editorial Year Watermark behind card */
-.year-watermark {
-  position: absolute;
-  top: 44%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(7rem, 24vw, 19rem);
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: rgba(243, 239, 230, 0.035);
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-  white-space: nowrap;
-}
-
 /* Stage Row */
 .stage-row {
   position: relative;
