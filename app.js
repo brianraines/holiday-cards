@@ -696,15 +696,14 @@
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (el.zoomDialog.open) {
-        if (e.key === " " || e.key.toLowerCase() === "f") {
+        if (
+          e.key === " " ||
+          e.key.toLowerCase() === "f" ||
+          e.key === "ArrowUp" ||
+          e.key === "ArrowDown"
+        ) {
           e.preventDefault();
           toggleFlip();
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          setFlipped(false);
-        } else if (e.key === "ArrowDown") {
-          e.preventDefault();
-          setFlipped(true);
         } else if (e.key.toLowerCase() === "z") {
           e.preventDefault();
           closeZoomDialog();
@@ -729,12 +728,9 @@
           stepYear(1);
           break;
         case "ArrowUp":
-          e.preventDefault();
-          setFlipped(false);
-          break;
         case "ArrowDown":
           e.preventDefault();
-          setFlipped(true);
+          toggleFlip();
           break;
         case "Home":
           e.preventDefault();
